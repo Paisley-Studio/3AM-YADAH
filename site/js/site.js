@@ -99,7 +99,7 @@ function renderGallery() {
   view = album === 'All' ? gallery : gallery.filter((g) => (g.album || 'Other') === album);
   $('#masonry').innerHTML = view.slice(0, shown).map((g, i) => {
     const yt = g.type === 'video' && ytId(g.url);
-    const media = g.type === 'video' ? (yt ? `<img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy">` : `<video src="${esc(g.url)}" muted preload="metadata"></video>`) + '<span class="play">${ICO('<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/>')}</span>' : `<img src="${esc(g.url)}" alt="${esc(g.caption || g.album || '')}" loading="lazy">`;
+    const media = g.type === 'video' ? (yt ? `<img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy">` : `<video src="${esc(g.url)}" muted preload="metadata"></video>`) + `<span class="play">${ICO('<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/>')}</span>` : `<img src="${esc(g.url)}" alt="${esc(g.caption || g.album || '')}" loading="lazy">`;
     return `<figure class="tile" data-i="${i}" style="animation-delay:${(i % 8) * 60}ms">${media}${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}</figure>`;
   }).join('');
   $('#moreBtn').hidden = view.length <= shown;
