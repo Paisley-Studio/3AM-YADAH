@@ -1,5 +1,6 @@
 import { CONTENT, EVENTS, GALLERY, ART } from './defaults.js';
 
+const ICO = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,7 +49,7 @@ function renderEvents() {
         <span class="ev-status ${e.status !== 'completed' ? 'up' : ''}">${e.status === 'completed' ? 'Completed' : 'Upcoming'}</span></div>
       <div class="ev-body"><div class="tags">${String(e.tags || '').split(',').filter((x) => x.trim()).map((x) => `<span>${esc(x.trim())}</span>`).join('')}</div>
         <h3>${esc(e.title)}</h3><p>${esc(e.description)}</p>
-        <div class="ev-meta">${e.time ? `<span>🕘 ${esc(e.time)}</span>` : ''}${e.location ? `<span>📍 ${esc(e.location)}</span>` : ''}${e.stat ? `<b>${esc(e.stat)}</b>` : ''}</div>
+        <div class="ev-meta">${e.time ? `<span>${ICO('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>')}${esc(e.time)}</span>` : ''}${e.location ? `<span>${ICO('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}${esc(e.location)}</span>` : ''}${e.stat ? `<b>${esc(e.stat)}</b>` : ''}</div>
         ${e.link ? `<a class="btn btn-red sm" href="${esc(e.link)}" target="_blank" rel="noopener">${e.status === 'completed' ? 'View more' : 'Register / RSVP'}</a>` : ''}</div></article>`;
   }).join('') : `<div class="empty">${evFilter === 'upcoming' ? 'No upcoming events right now. Join the WhatsApp group to hear first when we announce the next gathering.' : 'No past events yet.'}</div>`;
   observe();
@@ -65,8 +66,8 @@ function renderLeaders() {
   const rest = list.filter((l) => l !== chair);
   const card = (l, i, big) => {
     const links = [
-      l.phone && `<a href="tel:${esc(String(l.phone).replace(/\s/g, ''))}" aria-label="Call ${esc(l.name)}">☎</a>`,
-      l.email && `<a href="mailto:${esc(l.email)}" aria-label="Email ${esc(l.name)}">✉</a>`,
+      l.phone && `<a href="tel:${esc(String(l.phone).replace(/\s/g, ''))}" aria-label="Call ${esc(l.name)}">${ICO('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>')}</a>`,
+      l.email && `<a href="mailto:${esc(l.email)}" aria-label="Email ${esc(l.name)}">${ICO('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>')}</a>`,
     ].filter(Boolean).join('');
     return `<article class="leader ${big ? 'chair' : ''} reveal d${(i % 4) + 1}">
       <div class="leader-img">${l.image ? `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy">` : `<span class="leader-ini">${esc(l.name.trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join(''))}</span>`}${big ? '<span class="leader-tag">Chairperson</span>' : ''}</div>
@@ -98,7 +99,7 @@ function renderGallery() {
   view = album === 'All' ? gallery : gallery.filter((g) => (g.album || 'Other') === album);
   $('#masonry').innerHTML = view.slice(0, shown).map((g, i) => {
     const yt = g.type === 'video' && ytId(g.url);
-    const media = g.type === 'video' ? (yt ? `<img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy">` : `<video src="${esc(g.url)}" muted preload="metadata"></video>`) + '<span class="play">▶</span>' : `<img src="${esc(g.url)}" alt="${esc(g.caption || g.album || '')}" loading="lazy">`;
+    const media = g.type === 'video' ? (yt ? `<img src="https://img.youtube.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy">` : `<video src="${esc(g.url)}" muted preload="metadata"></video>`) + '<span class="play">${ICO('<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/>')}</span>' : `<img src="${esc(g.url)}" alt="${esc(g.caption || g.album || '')}" loading="lazy">`;
     return `<figure class="tile" data-i="${i}" style="animation-delay:${(i % 8) * 60}ms">${media}${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}</figure>`;
   }).join('');
   $('#moreBtn').hidden = view.length <= shown;
@@ -170,7 +171,7 @@ $$('form[data-col]').forEach((form) => form.addEventListener('submit', async (e)
     if (!fb) throw new Error('offline');
     await fb.fs.addDoc(fb.fs.collection(fb.db, form.dataset.col), { ...data, createdAt: fb.fs.serverTimestamp(), status: 'new' });
     form.reset(); note.classList.add('ok');
-    note.textContent = { registrations: 'Welcome to the family! We will reach out to you shortly.', prayers: 'Received. Our prayer team is standing with you. 🙏', messages: 'Thank you! We will respond within 24 hours.', subscribers: 'Subscribed. God bless you!' }[form.dataset.col];
+    note.textContent = { registrations: 'Welcome to the family! We will reach out to you shortly.', prayers: 'Received. Our prayer team is standing with you.', messages: 'Thank you! We will respond within 24 hours.', subscribers: 'Subscribed. God bless you!' }[form.dataset.col];
     if (form.id === 'regForm' && data.whatsapp && C.contact.whatsapp) setTimeout(() => window.open(C.contact.whatsapp, '_blank'), 900);
   } catch (err) { note.classList.add('bad'); note.textContent = 'Could not send right now. Please try again, or reach us on WhatsApp.'; }
   btn.disabled = false;
