@@ -55,8 +55,41 @@ function renderEvents() {
 }
 $('#evTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; evFilter = b.dataset.f; $$('#evTabs button').forEach((x) => x.classList.toggle('on', x === b)); renderEvents(); });
 
+/* ---------- leaders ---------- */
+let leaders = [];
+function renderLeaders() {
+  const list = leaders.filter((l) => l.active !== false && l.name);
+  $('#leaders').hidden = !list.length;
+  if (!list.length) return;
+  const chair = list.find((l) => l.chair);
+  const rest = list.filter((l) => l !== chair);
+  const card = (l, i, big) => {
+    const links = [
+      l.phone && `<a href="tel:${esc(String(l.phone).replace(/\s/g, ''))}" aria-label="Call ${esc(l.name)}">☎</a>`,
+      l.email && `<a href="mailto:${esc(l.email)}" aria-label="Email ${esc(l.name)}">✉</a>`,
+    ].filter(Boolean).join('');
+    return `<article class="leader ${big ? 'chair' : ''} reveal d${(i % 4) + 1}">
+      <div class="leader-img">${l.image ? `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy">` : `<span class="leader-ini">${esc(l.name.trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join(''))}</span>`}${big ? '<span class="leader-tag">Chairperson</span>' : ''}</div>
+      <div class="leader-body"><span class="leader-role">${esc(l.role || '')}</span><h3>${esc(l.name)}</h3>${l.term ? `<small>${esc(l.term)}</small>` : ''}${l.bio ? `<p>${esc(l.bio)}</p>` : ''}${links ? `<div class="leader-links">${links}</div>` : ''}</div></article>`;
+  };
+  $('#leaderChair').innerHTML = chair ? card(chair, 1, true) : '';
+  $('#leaderChair').hidden = !chair;
+  $('#leaderGrid').innerHTML = rest.map((l, i) => card(l, i)).join('');
+  observe();
+}
+
 /* ---------- gallery ---------- */
 let album = 'All', shown = 16, view = [];
+// Built-in photos are always kept. Uploaded items are added on top (newest first);
+// a database copy of a built-in photo (from "Load default content") only overrides its caption/album.
+const DEFAULT_URLS = new Set(GALLERY.map((g) => g.url));
+function mergeGallery(remote) {
+  const byUrl = new Map(remote.filter((g) => DEFAULT_URLS.has(g.url)).map((g) => [g.url, g]));
+  const builtIn = GALLERY.map((g) => ({ ...g, ...(byUrl.get(g.url) || {}) }));
+  const added = remote.filter((g) => g.url && !DEFAULT_URLS.has(g.url))
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0) || (a.order ?? 0) - (b.order ?? 0));
+  return [...added, ...builtIn];
+}
 const ytId = (u = '') => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
 function renderGallery() {
   const names = [...new Set(gallery.map((g) => g.album || 'Other'))];
@@ -69,8 +102,14 @@ function renderGallery() {
     return `<figure class="tile" data-i="${i}" style="animation-delay:${(i % 8) * 60}ms">${media}${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}</figure>`;
   }).join('');
   $('#moreBtn').hidden = view.length <= shown;
+  requestAnimationFrame(() => albumArrows());
 }
-$('#albums').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; album = b.dataset.a; shown = 16; renderGallery(); });
+$('#albums').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; album = b.dataset.a; shown = 16; renderGallery(); $('#albums button.on')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); });
+const albumsEl = $('#albums');
+const albumArrows = () => { const max = albumsEl.scrollWidth - albumsEl.clientWidth; $('#albPrev').disabled = albumsEl.scrollLeft <= 2; $('#albNext').disabled = albumsEl.scrollLeft >= max - 2; $('.albums-bar').classList.toggle('scrolls', max > 2); };
+albumsEl.addEventListener('scroll', albumArrows, { passive: true }); addEventListener('resize', albumArrows);
+$('#albPrev').addEventListener('click', () => albumsEl.scrollBy({ left: -albumsEl.clientWidth * .7, behavior: 'smooth' }));
+$('#albNext').addEventListener('click', () => albumsEl.scrollBy({ left: albumsEl.clientWidth * .7, behavior: 'smooth' }));
 $('#moreBtn').addEventListener('click', () => { shown += 16; renderGallery(); });
 $('#artTrack').innerHTML = [...ART, ...ART].map((u) => `<img src="${u}" alt="" loading="lazy">`).join('');
 
@@ -138,7 +177,7 @@ $$('form[data-col]').forEach((form) => form.addEventListener('submit', async (e)
 }));
 
 /* ---------- boot ---------- */
-bind(); renderNotices(); renderEvents(); renderGallery();
+bind(); renderNotices(); renderEvents(); renderGallery(); renderLeaders();
 
 (async () => {
   try {
@@ -159,11 +198,15 @@ bind(); renderNotices(); renderEvents(); renderGallery();
       fs.getDocs(fs.collection(db, 'notices')),
       fs.getDocs(fs.collection(db, 'gallery')),
     ]);
+    fs.getDocs(fs.collection(db, 'leaders')).then((snap) => {
+      leaders = snap.docs.map((d) => d.data()).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || String(a.name || '').localeCompare(String(b.name || '')));
+      renderLeaders();
+    }).catch(() => {});
     if (cDoc.exists()) { C = merge(CONTENT, cDoc.data()); bind(); }
     if (!evSnap.empty) { events = evSnap.docs.map((d) => d.data()).sort((a, b) => (b.date || '').localeCompare(a.date || '')); if (events.some((e) => e.status !== 'completed')) { evFilter = 'upcoming'; } else { evFilter = 'completed'; $$('#evTabs button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'completed')); } renderEvents(); }
     else if (!events.some((e) => e.status !== 'completed')) { evFilter = 'completed'; $$('#evTabs button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'completed')); renderEvents(); }
     notices = nSnap.docs.map((d) => d.data()).filter((n) => n.active !== false).sort((a, b) => (b.pinned - a.pinned) || String(b.date || '').localeCompare(String(a.date || '')));
     renderNotices();
-    if (!gSnap.empty) { gallery = gSnap.docs.map((d) => d.data()).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); renderGallery(); }
+    if (!gSnap.empty) { gallery = mergeGallery(gSnap.docs.map((d) => d.data())); renderGallery(); }
   } catch (e) { console.warn('Firebase unavailable, showing default content.', e); if (!events.some((x) => x.status !== 'completed')) { evFilter = 'completed'; $$('#evTabs button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'completed')); renderEvents(); } }
 })();

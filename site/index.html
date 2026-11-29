@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=5">
+  <link rel="stylesheet" href="css/site.css?v=6">
 </head>
 <body>
   <!-- NAV -->
@@ -92,6 +92,13 @@
           <figure class="tcard reveal-rotate d2"><img data-src="about.img3" alt="Team building fellowship"><figcaption><span>Values</span><p data-c="about.values"></p></figcaption></figure>
         </div>
         <p class="motto reveal">Our motto · <em data-c="about.motto"></em></p>
+
+        <!-- LEADERS (managed in the console under Website → Leaders) -->
+        <div class="leaders" id="leaders" hidden>
+          <div class="center reveal"><span class="eyebrow">Our leadership</span><h2>Meet our <em>leaders</em></h2><p class="muted">Servants called to guide, pray for and walk with this family.</p></div>
+          <div class="leader-chair" id="leaderChair" hidden></div>
+          <div class="leader-grid" id="leaderGrid"></div>
+        </div>
       </div>
     </section>
 
@@ -141,7 +148,7 @@
           <div><span class="eyebrow">Our gallery</span><h2>Moments &amp; <em>memories</em></h2></div>
           <p class="muted narrow">Every picture tells a story of God’s faithfulness and the unity of our community.</p>
         </div>
-        <div class="chips" id="albums"></div>
+        <div class="albums-bar"><button class="alb-arrow" id="albPrev" aria-label="Previous albums">‹</button><div class="chips" id="albums"></div><button class="alb-arrow" id="albNext" aria-label="More albums">›</button></div>
         <div class="masonry" id="masonry"></div>
         <div class="center"><button class="btn btn-line" id="moreBtn">Show more</button></div>
       </div>
@@ -283,6 +290,6 @@
 
   <div class="lightbox" id="lightbox" hidden><button class="lb-x" aria-label="Close">×</button><button class="lb-prev" aria-label="Previous">‹</button><figure><div id="lbMedia"></div><figcaption id="lbCap"></figcaption></figure><button class="lb-next" aria-label="Next">›</button></div>
 
-  <script type="module" src="js/site.js?v=4"></script>
+  <script type="module" src="js/site.js?v=5"></script>
 </body>
 </html>

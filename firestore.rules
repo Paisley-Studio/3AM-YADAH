@@ -11,6 +11,7 @@ service cloud.firestore {
     match /events/{id}     { allow read: if true; allow write: if isAdmin(); }
     match /notices/{id}    { allow read: if true; allow write: if isAdmin(); }
     match /gallery/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /leaders/{id}    { allow read: if true; allow write: if isAdmin(); }
 
     // Visitor submissions: anyone may create (bounded), only admins read / delete.
     match /registrations/{id} { allow create: if small(14); allow read, update, delete: if isAdmin(); }

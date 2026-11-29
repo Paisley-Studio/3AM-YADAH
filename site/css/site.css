@@ -436,3 +436,43 @@ main > section, main > div, .foot { overflow-x: clip; }
 }
 @media (max-width: 560px) { .form .row { grid-template-columns: 1fr 1fr; gap: 8px; } .form label { font-size: .72rem; } .panel { padding: 18px 16px; } .form .check { font-size: .78rem; } }
 @media (max-width: 340px) { .form .row { grid-template-columns: 1fr; } }
+
+/* ===== leaders (under About, after the motto) ===== */
+.leaders { margin-top: 90px; }
+.leaders .center p { max-width: 520px; margin: 0 auto; }
+.leader-chair { display: flex; justify-content: center; margin: 40px 0 26px; }
+.leader-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.leader-chair + .leader-grid { margin-top: 0; }
+.leader-chair[hidden] + .leader-grid { margin-top: 40px; }
+.leader { display: flex; flex-direction: column; border-radius: 26px; background: #fff; overflow: hidden; padding: 10px; transition: transform .5s var(--ease), box-shadow .5s; }
+.leader:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -30px rgba(41, 45, 49, .35); }
+.leader-img { position: relative; aspect-ratio: 4 / 5; border-radius: 999px 999px 18px 18px; overflow: hidden; background: var(--ice); }
+.leader-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.leader:hover .leader-img img { transform: scale(1.06); }
+.leader-ini { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-size: 3.4rem; color: var(--red); }
+.leader-body { padding: 16px 10px 10px; text-align: center; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.leader-role { font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
+.leader h3 { font-size: 1.15rem; }
+.leader small { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.leader p { color: var(--muted); font-size: .88rem; line-height: 1.5; margin-top: 4px; }
+.leader-links { display: flex; justify-content: center; gap: 8px; margin-top: auto; padding-top: 10px; }
+.leader-links a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--paper); color: var(--red); font-size: .95rem; transition: .3s; }
+.leader-links a:hover { background: var(--red); color: #fff; }
+.leader.chair { width: min(100%, 340px); background: var(--char); color: #fff; box-shadow: 0 40px 70px -40px rgba(153, 25, 48, .7); }
+.leader.chair .leader-img { border: 3px solid var(--red); }
+.leader.chair .leader-role { color: #f3c6cf; }
+.leader.chair h3 { font-size: 1.4rem; }
+.leader.chair small, .leader.chair p { color: #b9bec6; }
+.leader.chair .leader-links a { background: rgba(255, 255, 255, .08); color: #fff; }
+.leader-tag { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 5px 12px; border-radius: 8px; background: var(--red); color: #fff; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+@media (max-width: 1080px) { .leader-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .leader-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .leader { padding: 7px; border-radius: 18px; } .leader-body { padding: 12px 4px 6px; } .leader h3 { font-size: 1rem; } .leader p { font-size: .8rem; } .leaders { margin-top: 60px; } }
+
+/* ===== album bar: one scrollable row, arrows when it overflows ===== */
+.albums-bar { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 26px; }
+.albums-bar .chips { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; margin: 0; padding: 2px 0 6px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.albums-bar .chips button { flex: none; scroll-snap-align: start; }
+.alb-arrow { display: none; flex: none; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--char); transition: .3s; }
+.alb-arrow:hover:not(:disabled) { background: var(--red); color: #fff; border-color: var(--red); }
+.alb-arrow:disabled { opacity: .35; cursor: default; }
+.albums-bar.scrolls .alb-arrow { display: grid; place-items: center; }

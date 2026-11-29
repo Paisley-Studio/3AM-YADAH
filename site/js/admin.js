@@ -149,7 +149,7 @@ function readFields(root, fields) {
 const NAV = [
   ['Dashboard', [['overview', 'Overview', 'dashboard'], ['visits', 'Visitors', 'chart']]],
   ['People', [['registrations', 'Registrations', 'users'], ['prayers', 'Prayer requests', 'heart'], ['messages', 'Messages', 'mail'], ['subscribers', 'Subscribers', 'send']]],
-  ['Website', [['events', 'Events', 'calendar'], ['notices', 'Notices', 'megaphone'], ['gallery', 'Gallery', 'image'], ['content', 'Site content', 'pen']]],
+  ['Website', [['events', 'Events', 'calendar'], ['notices', 'Notices', 'megaphone'], ['gallery', 'Gallery', 'image'], ['leaders', 'Leaders', 'users'], ['content', 'Site content', 'pen']]],
   ['System', [['settings', 'Settings', 'sliders']]],
 ];
 const TITLES = Object.fromEntries(NAV.flatMap(([, l]) => l.map(([k, t]) => [k, t])));
@@ -369,9 +369,10 @@ const NO_FIELDS = [
   ['body', 'Notice', 'textarea', { rows: 5 }],
   ['pinned', 'Pin to the top of the notice board', 'bool', { span: 6 }], ['active', 'Published on the website', 'bool', { span: 6 }],
 ];
-function manager(col, { fields, ic, lede, singular, tabsOf, row, folder, defaults }) {
+const byDate = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
+function manager(col, { fields, ic, lede, singular, tabsOf, row, folder, defaults, titleKey = 'title', sort = byDate }) {
   VIEWS[col] = async () => {
-    const items = (await getDocs(collection(db, col))).docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const items = (await getDocs(collection(db, col))).docs.map((d) => ({ id: d.id, ...d.data() })).sort(sort);
     let tab = tabsOf[0][0];
     view.innerHTML = `${pageHead(ic, TITLES[col], lede, `<button class="btn btn-primary" id="addBtn">${icon('plus')}<span>New ${singular}</span></button>`)}
       <section class="card card-flush"><div class="tabs" id="tabs" style="margin:0;padding:0 8px"></div><div id="list"></div></section>`;
@@ -389,7 +390,7 @@ function manager(col, { fields, ic, lede, singular, tabsOf, row, folder, default
       wireForm(m, folder);
       const save = (btn) => busy(btn, async () => {
         const data = readFields(m, fields);
-        if (!data.title) { toast('Add a title first', true); return; }
+        if (!data[titleKey]) { toast(`Add a ${titleKey} first`, true); return; }
         data.updatedAt = serverTimestamp();
         if (isNew) await addDoc(collection(db, col), { ...data, createdAt: serverTimestamp() }); else await updateDoc(doc(db, col, it.id), data);
         closeModal(); toast(isNew ? 'Published. Live on the website.' : 'Saved'); VIEWS[col]();
@@ -398,7 +399,7 @@ function manager(col, { fields, ic, lede, singular, tabsOf, row, folder, default
       $('#mf', m).onsubmit = (e) => { e.preventDefault(); save($('[data-x=save]', m)); };
       const d = $('[data-x=del]', m); if (d) d.onclick = () => remove(it);
     };
-    const remove = (it) => confirmDo(`Delete ${singular}`, `Delete “${it.title}”? It disappears from the website immediately.`, 'Delete', async () => { await deleteDoc(doc(db, col, it.id)); toast('Deleted'); VIEWS[col](); });
+    const remove = (it) => confirmDo(`Delete ${singular}`, `Delete “${it[titleKey]}”? It disappears from the website immediately.`, 'Delete', async () => { await deleteDoc(doc(db, col, it.id)); toast('Deleted'); VIEWS[col](); });
     $('#addBtn').onclick = () => open();
     $('#list').onclick = (e) => {
       const el = e.target.closest('[data-id]'); if (!el) return; const it = items.find((x) => x.id === el.dataset.id);
@@ -419,13 +420,36 @@ manager('notices', {
   row: (n) => `<span class="page-icon soft">${icon(n.pinned ? 'star' : 'megaphone')}</span><div class="grow truncate"><b>${esc(n.title)}</b><br><small class="muted">${esc(n.date || '')} · ${esc((n.body || '').slice(0, 90))}</small></div>${n.pinned ? badge('Pinned', 'warn') : ''}${n.active === false ? badge('Hidden') : badge('Live', 'ok')}`,
 });
 
+/* ---------- leaders ---------- */
+const LE_FIELDS = [
+  ['name', 'Full name', 'text', { span: 6, placeholder: 'e.g. Brian Alubale' }], ['role', 'Role / position', 'text', { span: 6, placeholder: 'e.g. Chairperson, Secretary, Treasurer' }],
+  ['term', 'Term / serving since', 'text', { span: 6, placeholder: 'e.g. Since 2024 · Founder' }], ['order', 'Display order', 'number', { span: 6, hint: 'Lower numbers show first (1, 2, 3…)' }],
+  ['bio', 'Short bio', 'textarea', { rows: 3, placeholder: 'One or two sentences about their calling and service.' }],
+  ['phone', 'Phone (optional)', 'text', { span: 6, hint: 'Shown as a call button' }], ['email', 'Email (optional)', 'email', { span: 6, hint: 'Shown as an email button' }],
+  ['image', 'Photo', 'image', { hint: 'A portrait works best. Drag an image onto the box, or upload.' }],
+  ['chair', 'Chairperson: feature this card in the middle, above the others', 'bool', { span: 6 }], ['active', 'Shown on the website', 'bool', { span: 6 }],
+];
+manager('leaders', {
+  fields: LE_FIELDS, ic: 'users', singular: 'leader', folder: 'leaders', titleKey: 'name', defaults: { active: true, order: 10 },
+  lede: 'Shown under About us, after the motto. The chairperson is featured in the middle; everyone else appears four in a row.',
+  sort: (a, b) => (b.chair === true) - (a.chair === true) || (a.order ?? 99) - (b.order ?? 99) || String(a.name || '').localeCompare(String(b.name || '')),
+  tabsOf: [['live', 'Shown', (l) => l.active !== false], ['hidden', 'Hidden', (l) => l.active === false], ['all', 'All', () => true]],
+  row: (l) => `${l.image ? `<img class="thumb" src="${esc(l.image)}" alt="" style="border-radius:50%">` : `<span class="avatar">${esc(initials(l.name))}</span>`}<div class="grow truncate"><b>${esc(l.name)}</b><br><small class="muted">${esc([l.role, l.term].filter(Boolean).join(' · '))}</small></div>${l.chair ? badge('Chairperson', 'brand') : ''}${l.active === false ? badge('Hidden') : badge('Shown', 'ok')}`,
+});
+
 /* ---------- gallery ---------- */
 VIEWS.gallery = async () => {
-  let items = (await getDocs(collection(db, 'gallery'))).docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  // Built-in photos (defaults.js) always stay on the website. They are listed here, marked "Built-in", and cannot be deleted.
+  // New uploads come first (newest on top), then the built-in photos.
+  const DEF = new Set(GALLERY.map((g) => g.url));
+  const remote = (await getDocs(collection(db, 'gallery'))).docs.map((d) => ({ id: d.id, ...d.data(), builtin: DEF.has(d.data().url) }));
+  const added = remote.filter((i) => !i.builtin).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0) || (a.order ?? 0) - (b.order ?? 0));
+  const builtIn = GALLERY.map((g, i) => remote.find((r) => r.builtin && r.url === g.url) || { ...g, id: `builtin-${i}`, builtin: true, local: true });
+  let items = [...added, ...builtIn];
   const albums = () => [...new Set(items.map((i) => i.album || 'Other'))];
   let filter = 'All';
   const sel = new Set();
-  view.innerHTML = `${pageHead('image', 'Gallery', 'Photos and videos grouped into albums. The website shows them as a masonry wall with a lightbox.')}
+  view.innerHTML = `${pageHead('image', 'Gallery', 'Photos and videos grouped into albums. New uploads are added on top and the built-in photos always stay. Type a new album name to start a new album.')}
     <div class="grid-side">
       ${card({ title: 'Upload photos & videos', ic: 'upload', body: `<div class="form-grid">
         <div class="field span-6"><label>Album</label><input class="input" id="gAlbum" list="albumList" placeholder="e.g. Naivasha Worship Night" value="${esc(albums()[0] || '')}"><datalist id="albumList">${albums().map((a) => `<option value="${esc(a)}">`).join('')}</datalist></div>
@@ -433,7 +457,7 @@ VIEWS.gallery = async () => {
         <div class="field"><div class="drop" id="drop"><div class="empty-icon">${icon('image')}</div><b>Drag &amp; drop photos or videos here</b><p class="muted"><button class="link" id="pick">or browse your files</button> · photos are resized automatically, videos up to 25 MB</p><input type="file" id="gFiles" multiple accept="image/*,video/*" hidden><div class="progress" hidden><i></i></div><p class="note" id="upNote"></p></div></div></div>` })}
       ${card({ title: 'Add a video link', ic: 'video', body: `<div class="form-grid"><div class="field"><label>YouTube or video URL</label><input class="input" id="gVid" placeholder="https://youtu.be/…"></div><div class="field"><button class="btn btn-deep" id="addVid">${icon('plus')}<span>Add to album</span></button><span class="hint">Uses the album and caption on the left.</span></div></div>` })}
     </div>
-    <section class="card card-flush" style="margin-top:16px"><div class="tabs" id="tabs" style="margin:0;padding:0 8px"></div>
+    <section class="card card-flush" style="margin-top:16px"><div class="tabs" id="tabs" style="margin:0;padding:0 8px;overflow-x:auto;flex-wrap:nowrap"></div>
       <div class="toolbar"><span class="muted grow" id="gCount"></span><button class="btn btn-sm" id="selAll">${icon('check')}<span>Select all</span></button><button class="btn btn-sm btn-danger" id="delSel">${icon('trash')}<span>Delete selected</span></button></div>
       <div class="media-grid" id="gal"></div></section>`;
   const draw = () => {
@@ -441,7 +465,7 @@ VIEWS.gallery = async () => {
     const list = filter === 'All' ? items : items.filter((i) => (i.album || 'Other') === filter);
     $('#gCount').textContent = `${list.length} items${sel.size ? ` · ${sel.size} selected` : ''}`;
     $('#gal').innerHTML = list.length ? list.map((g) => { const yt = g.type === 'video' && ytId(g.url); return `<div class="media-item ${sel.has(g.id) ? 'sel' : ''}" data-id="${g.id}"><div class="mthumb">${g.type === 'video' && !yt ? `<video src="${esc(g.url)}" muted preload="metadata"></video>` : `<img src="${esc(yt ? `https://img.youtube.com/vi/${yt}/mqdefault.jpg` : g.url)}" loading="lazy" alt="">`}${g.type === 'video' ? `<span class="vid">${badge('Video', 'brand')}</span>` : ''}</div>
-      <input type="checkbox" class="pick" ${sel.has(g.id) ? 'checked' : ''}><div class="tools"><button data-edit title="Edit">${icon('pen')}</button><button data-del title="Delete">${icon('trash')}</button></div><div class="meta"><span class="truncate">${esc(g.caption || g.album || '')}</span></div></div>`; }).join('') : `<div style="grid-column:1/-1">${empty('image', 'No items yet', 'Upload above, or load the default gallery from Settings.')}</div>`;
+      ${g.builtin ? '' : `<input type="checkbox" class="pick" ${sel.has(g.id) ? 'checked' : ''}>`}<div class="tools">${g.local ? '' : `<button data-edit title="Edit">${icon('pen')}</button>`}${g.builtin ? '' : `<button data-del title="Delete">${icon('trash')}</button>`}</div><div class="meta"><span class="truncate">${esc(g.caption || g.album || '')}</span>${g.builtin ? badge('Built-in', 'info') : badge('New', 'ok')}</div></div>`; }).join('') : `<div style="grid-column:1/-1">${empty('image', 'No items yet', 'Upload above, or load the default gallery from Settings.')}</div>`;
   };
   draw();
   $('#tabs').onclick = (e) => { const b = e.target.closest('[data-a]'); if (b) { filter = b.dataset.a; draw(); } };
@@ -470,7 +494,7 @@ VIEWS.gallery = async () => {
     await addDoc(collection(db, 'gallery'), { url, album: $('#gAlbum').value.trim() || 'Videos', caption: $('#gCap').value.trim(), type: 'video', order: 0, createdAt: serverTimestamp() });
     toast('Video added'); VIEWS.gallery();
   });
-  $('#selAll').onclick = () => { (filter === 'All' ? items : items.filter((i) => (i.album || 'Other') === filter)).forEach((i) => sel.add(i.id)); draw(); };
+  $('#selAll').onclick = () => { (filter === 'All' ? items : items.filter((i) => (i.album || 'Other') === filter)).filter((i) => !i.builtin).forEach((i) => sel.add(i.id)); draw(); };
   $('#delSel').onclick = () => {
     if (!sel.size) { toast('Select items first', true); return; }
     confirmDo('Delete items', `Delete ${sel.size} item(s) from the gallery? Uploaded files are removed too.`, `Delete ${sel.size}`, async () => {
@@ -481,10 +505,12 @@ VIEWS.gallery = async () => {
   $('#gal').onclick = (e) => {
     const el = e.target.closest('.media-item'); if (!el) return; const it = items.find((x) => x.id === el.dataset.id);
     if (e.target.matches('.pick')) { e.target.checked ? sel.add(it.id) : sel.delete(it.id); draw(); return; }
+    if (it.builtin && e.target.closest('[data-del]')) return;
+    if (it.local) return toast('Built-in photo: it always stays on the website.');
     if (e.target.closest('[data-del]')) return confirmDo('Delete item', 'Delete this item from the gallery?', 'Delete', async () => { await deleteDoc(doc(db, 'gallery', it.id)); removeFile(it.path); items = items.filter((x) => x !== it); draw(); toast('Deleted'); });
     if (e.target.closest('[data-edit]') || e.target.closest('.mthumb')) {
       const F = [['album', 'Album', 'text', { span: 6 }], ['caption', 'Caption', 'text', { span: 6 }], ['order', 'Display order', 'number', { span: 4, hint: 'Lower shows first' }], ['url', 'File / link URL', 'text', { span: 8 }]];
-      const m = modal({ ic: 'image', title: 'Edit gallery item', lede: it.album, wide: true, body: `${it.type !== 'video' ? `<img src="${esc(it.url)}" alt="" style="max-height:260px;margin:0 auto 16px;border-radius:8px">` : ''}${formHtml(F, it)}`, foot: `<button class="btn btn-danger left" data-x="del">${icon('trash')}<span>Delete</span></button><button class="btn" data-close>Cancel</button><button class="btn btn-primary" data-x="save">${icon('check')}<span>Save</span></button>` });
+      const m = modal({ ic: 'image', title: 'Edit gallery item', lede: it.album, wide: true, body: `${it.type !== 'video' ? `<img src="${esc(it.url)}" alt="" style="max-height:260px;margin:0 auto 16px;border-radius:8px">` : ''}${formHtml(F, it)}`, foot: `<button class="btn btn-danger left" data-x="del" ${it.builtin ? 'hidden' : ''}>${icon('trash')}<span>Delete</span></button><button class="btn" data-close>Cancel</button><button class="btn btn-primary" data-x="save">${icon('check')}<span>Save</span></button>` });
       $('[data-x=save]', m).onclick = (ev) => busy(ev.currentTarget, async () => { const d = readFields(m, F); await updateDoc(doc(db, 'gallery', it.id), d); Object.assign(it, d); closeModal(); draw(); toast('Saved'); });
       $('[data-x=del]', m).onclick = () => confirmDo('Delete item', 'Delete this item from the gallery?', 'Delete', async () => { await deleteDoc(doc(db, 'gallery', it.id)); removeFile(it.path); items = items.filter((x) => x !== it); draw(); toast('Deleted'); });
     }
