@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/site.css?v=9">
 </head>
 <body>
   <!-- NAV -->
@@ -96,7 +96,6 @@
         <!-- LEADERS (managed in the console under Website → Leaders) -->
         <div class="leaders" id="leaders" hidden>
           <div class="center reveal"><span class="eyebrow">Our leadership</span><h2>Meet our <em>leaders</em></h2><p class="muted">Servants called to guide, pray for and walk with this family.</p></div>
-          <div class="leader-chair" id="leaderChair" hidden></div>
           <div class="leader-grid" id="leaderGrid"></div>
         </div>
       </div>
@@ -228,6 +227,35 @@
       </div>
     </section>
 
+    <!-- COMPLIANCE: media / filming notice -->
+    <section class="sec" id="compliance">
+      <div class="wrap comply">
+        <div class="comply-copy reveal-left">
+          <span class="eyebrow">Compliance · Public notice</span>
+          <h2>Live broadcasting, filming <em>&amp; recording</em></h2>
+          <p class="lead-sm">3AM Yadah Encounter wishes to inform all members and guests: our events and worship gatherings may be photographed, filmed, audio-recorded and livestreamed for sharing on our official platforms, including YouTube and TikTok.</p>
+          <ol class="comply-points">
+            <li><span class="cp-ic" aria-hidden="true">📷</span><div><h4>What may happen</h4><p>Photography, filming, audio recording and live broadcasting during events and other ministry activities.</p></div></li>
+            <li><span class="cp-ic" aria-hidden="true">🤝</span><div><h4>By attending</h4><p>You acknowledge that your image, voice or appearance may be captured and featured in our social media posts, livestreams and other digital content.</p></div></li>
+            <li><span class="cp-ic" aria-hidden="true">✋</span><div><h4>Prefer not to be filmed?</h4><p>Kindly notify the Yadah Team or the Media Team <b>before the event</b> so that appropriate arrangements can be made.</p></div></li>
+            <li><span class="cp-ic" aria-hidden="true">🙏</span><div><h4>Thank you</h4><p>For your cooperation and understanding as we continue spreading the Gospel through media and worship.</p></div></li>
+          </ol>
+          <div class="comply-btns">
+            <a class="btn btn-red" href="img/compliance-notice.jpeg" download="3AM-Yadah-Encounter-Media-Notice.jpeg"><svg viewBox="0 0 24 24"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2Z"/></svg>Download the notice</a>
+            <a class="btn btn-line" href="#contact">Opt out / ask the media team</a>
+          </div>
+          <p class="comply-sign">Yadah Team <span>|</span> Media Team</p>
+        </div>
+        <figure class="comply-poster reveal-scale">
+          <a href="img/compliance-notice.jpeg" target="_blank" rel="noopener" title="Open full size">
+            <img src="img/compliance-notice.jpeg" width="1054" height="1492" alt="Public notice: live broadcasting, filming and recording at 3AM Yadah Encounter events" loading="lazy">
+            <span class="cp-zoom">Tap to view full size ⤢</span>
+          </a>
+          <figcaption><span>Official notice · full-resolution image</span><a href="img/compliance-notice.jpeg" download="3AM-Yadah-Encounter-Media-Notice.jpeg">Download ↓</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
     <!-- CTA -->
     <section class="cta-sec">
       <div class="wrap cta">
@@ -277,7 +305,7 @@
         <p>Connecting believers through prayer and support. Join us to grow in faith and fellowship.</p>
         <div class="socials" id="socials"></div>
       </div>
-      <div><h4>Explore</h4><a href="#about">About us</a><a href="#events">Events</a><a href="#gallery">Gallery</a><a href="#join">Prayer requests</a><a href="#constitution">Constitution</a></div>
+      <div><h4>Explore</h4><a href="#about">About us</a><a href="#events">Events</a><a href="#gallery">Gallery</a><a href="#join">Prayer requests</a><a href="#constitution">Constitution</a><a href="#compliance">Media notice</a></div>
       <div><h4>Contact</h4><a data-mail="contact.email"></a><a data-tel="contact.phone1"></a><p data-c="contact.address"></p></div>
       <div><h4>Newsletter</h4><p>Notices and inspiration, straight to your inbox.</p>
         <form id="newsForm" class="news" data-col="subscribers"><input name="email" type="email" placeholder="Your email" required maxlength="120"><button class="btn btn-red sm" type="submit">Join</button><p class="form-note"></p></form>
@@ -290,6 +318,6 @@
 
   <div class="lightbox" id="lightbox" hidden><button class="lb-x" aria-label="Close">×</button><button class="lb-prev" aria-label="Previous">‹</button><figure><div id="lbMedia"></div><figcaption id="lbCap"></figcaption></figure><button class="lb-next" aria-label="Next">›</button></div>
 
-  <script type="module" src="js/site.js?v=5"></script>
+  <script type="module" src="js/site.js?v=6"></script>
 </body>
 </html>

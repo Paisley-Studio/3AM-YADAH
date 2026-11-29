@@ -427,11 +427,11 @@ const LE_FIELDS = [
   ['bio', 'Short bio', 'textarea', { rows: 3, placeholder: 'One or two sentences about their calling and service.' }],
   ['phone', 'Phone (optional)', 'text', { span: 6, hint: 'Shown as a call button' }], ['email', 'Email (optional)', 'email', { span: 6, hint: 'Shown as an email button' }],
   ['image', 'Photo', 'image', { hint: 'A portrait works best. Drag an image onto the box, or upload.' }],
-  ['chair', 'Chairperson: feature this card in the middle, above the others', 'bool', { span: 6 }], ['active', 'Shown on the website', 'bool', { span: 6 }],
+  ['chair', 'Chairperson: bigger crimson card in the middle of the first row', 'bool', { span: 6 }], ['active', 'Shown on the website', 'bool', { span: 6 }],
 ];
 manager('leaders', {
   fields: LE_FIELDS, ic: 'users', singular: 'leader', folder: 'leaders', titleKey: 'name', defaults: { active: true, order: 10 },
-  lede: 'Shown under About us, after the motto. The chairperson is featured in the middle; everyone else appears four in a row.',
+  lede: 'Shown under About us, after the motto. All leaders appear four in a row; the chairperson card is bigger, crimson and sits in the middle of the first row.',
   sort: (a, b) => (b.chair === true) - (a.chair === true) || (a.order ?? 99) - (b.order ?? 99) || String(a.name || '').localeCompare(String(b.name || '')),
   tabsOf: [['live', 'Shown', (l) => l.active !== false], ['hidden', 'Hidden', (l) => l.active === false], ['all', 'All', () => true]],
   row: (l) => `${l.image ? `<img class="thumb" src="${esc(l.image)}" alt="" style="border-radius:50%">` : `<span class="avatar">${esc(initials(l.name))}</span>`}<div class="grow truncate"><b>${esc(l.name)}</b><br><small class="muted">${esc([l.role, l.term].filter(Boolean).join(' · '))}</small></div>${l.chair ? badge('Chairperson', 'brand') : ''}${l.active === false ? badge('Hidden') : badge('Shown', 'ok')}`,

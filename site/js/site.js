@@ -72,9 +72,9 @@ function renderLeaders() {
       <div class="leader-img">${l.image ? `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy">` : `<span class="leader-ini">${esc(l.name.trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join(''))}</span>`}${big ? '<span class="leader-tag">Chairperson</span>' : ''}</div>
       <div class="leader-body"><span class="leader-role">${esc(l.role || '')}</span><h3>${esc(l.name)}</h3>${l.term ? `<small>${esc(l.term)}</small>` : ''}${l.bio ? `<p>${esc(l.bio)}</p>` : ''}${links ? `<div class="leader-links">${links}</div>` : ''}</div></article>`;
   };
-  $('#leaderChair').innerHTML = chair ? card(chair, 1, true) : '';
-  $('#leaderChair').hidden = !chair;
-  $('#leaderGrid').innerHTML = rest.map((l, i) => card(l, i)).join('');
+  // One grid, four per row. The chairperson sits in the middle of the first row (2nd of 4).
+  const row = chair ? [...rest.slice(0, 1), chair, ...rest.slice(1)] : rest;
+  $('#leaderGrid').innerHTML = row.map((l, i) => card(l, i, l === chair)).join('');
   observe();
 }
 
